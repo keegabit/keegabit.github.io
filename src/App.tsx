@@ -1,275 +1,163 @@
-import {
-  type ReactNode,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react'
-import { LayoutGroup, MotionConfig, motion, useReducedMotion } from 'motion/react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { MotionConfig, motion } from 'motion/react'
+import { Icon, Socials } from './Icons'
+import Playground from './Playground'
+import Orbit from './Orbit'
+import ProjectCard, { FeaturedProjects } from './ProjectCard'
+import ProjectPage, { Viewer } from './ProjectPage'
+import { categories, moreProjects, projects, spaceColony, type Category } from './projects'
 import './App.css'
-import ProjectCard from './ProjectCard'
-import ProjectPage from './ProjectPage'
-import { projects, projectsBySlug } from './projects'
 
-const socialLinks = [
-  ['GitHub', 'https://github.com/keegabit', 'blue'],
-  ['X / Twitter', 'https://x.com/keegabit', 'purple'],
-  ['YouTube', 'https://www.youtube.com/@keegabit', 'red'],
-]
-
-const seenProjectsKey = 'keegabit-seen-projects'
-const homeProjects = [...projects].sort((a, b) =>
-  Number(b.slug === 'dum-daw') - Number(a.slug === 'dum-daw'),
-)
-
-function getSeenProjects() {
-  try {
-    const storedProjects = JSON.parse(
-      window.localStorage.getItem(seenProjectsKey) ?? '[]',
-    )
-    return Array.isArray(storedProjects)
-      ? storedProjects.filter((slug): slug is string => typeof slug === 'string')
-      : []
-  } catch {
-    return []
-  }
-}
-
-function getProjectSlug(hash: string) {
-  return hash.match(/^#\/projects\/([^/]+)/)?.[1]
-}
-
-function Reveal({
-  children,
-  className = '',
-}: {
-  children: ReactNode
-  className?: string
-}) {
+function ThemeSwitch() {
+  const [dark, setDark] = useState(() => {
+    try { return localStorage.getItem('keegabit-theme') === 'dark' }
+    catch { return false }
+  })
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.dataset.theme = dark ? 'dark' : 'light'
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--page').trim())
+    try { localStorage.setItem('keegabit-theme', dark ? 'dark' : 'light') }
+    catch { /* Theme changes still work with storage disabled. */ }
+  }, [dark])
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ type: 'spring', stiffness: 150, damping: 18 }}
-    >
-      {children}
-    </motion.div>
+    <button className="theme circle" onClick={() => setDark(!dark)}
+      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
+      <Icon name={dark ? 'sun' : 'moon'} size={19} />
+    </button>
+  )
+}
+
+function Header() {
+  return (
+    <header>
+      <a className="brand" href="#top" aria-label="keegabit.dev home">
+        <span className="keycap">K</span>
+        <span>keegabit<span className="suffix">.dev</span></span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#work">Projects</a>
+        <a href="#about">About</a>
+        <Socials />
+        <ThemeSwitch />
+      </nav>
+    </header>
+  )
+}
+
+function Intro() {
+  return (
+    <section className="intro" aria-label="Introduction">
+      <Playground />
+      <div className="greeting">
+        <h1>Hi, I’m <span>Keegan<svg viewBox="0 0 305 23" aria-hidden="true" preserveAspectRatio="none">
+          <path d="M4 19Q112 -6 275 10T290 14Q158 5 6 22Q-3 22 4 19" fill="currentColor" />
+        </svg></span></h1>
+        <p>I make games and audio engineering tools. <small>Currently at <Icon name="openai" size={16} /> OpenAI</small></p>
+      </div>
+    </section>
+  )
+}
+
+function Portfolio({ category, setCategory }: { category: Category; setCategory: (value: Category) => void }) {
+  const [watching, watch] = useState(false)
+  const results = moreProjects.filter(item => category === 'All' || item.category === category)
+  return (
+    <main>
+      <Intro />
+      <FeaturedProjects onWatch={() => watch(true)} />
+      <section className="collection" aria-labelledby="more-title">
+        <div className="collection-bar">
+          <h2 id="more-title">More projects</h2>
+          <div className="tabs" role="group" aria-label="Filter more projects">
+            {categories.map(item => (
+              <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>
+                {item === category && <motion.span className="selected-tab" layoutId="filter"
+                  transition={{ type: 'spring', stiffness: 390, damping: 31 }} />}
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="grid">
+          {results.map(item => <ProjectCard key={item.slug} project={item} />)}
+        </div>
+      </section>
+      <section className="about" id="about">
+        <div className="photo">
+          <img src="/projects/keegan.webp" alt="Keegan lining up a shot at a pool table" width="600" height="600" loading="lazy" />
+        </div>
+        <div id="links">
+          <h2>Hey, I’m Keegan.</h2>
+          <p>I work at OpenAI. Outside work I make games, build synths, and take old PlayStation games apart to see how they work.</p>
+          <p>If you’ve got a particularly ridiculous way to beat a Ping Pan level, send it to me <a href="https://x.com/keegabit" target="_blank" rel="noreferrer">on X</a>.</p>
+          <Socials />
+        </div>
+      </section>
+      {watching && <Viewer project={spaceColony} start="video" close={() => watch(false)} />}
+    </main>
   )
 }
 
 function App() {
-  const reduceMotion = useReducedMotion()
-  const heroCopyRef = useRef<HTMLDivElement>(null)
-  const [heroCopyHeight, setHeroCopyHeight] = useState<number>()
-  const [hash, setHash] = useState(() => window.location.hash)
-  const hashRef = useRef(hash)
-  const [seenProjectSlugs, setSeenProjectSlugs] = useState(getSeenProjects)
-  const [projectNavigation, setProjectNavigation] = useState({
-    isDetailNavigation: false,
-    direction: 1,
-  })
-  const projectSlug = getProjectSlug(hash)
-  const activeProject = projectSlug ? projectsBySlug[projectSlug] : undefined
-
-  useLayoutEffect(() => {
-    if (activeProject || !heroCopyRef.current) return
-
-    const heroCopy = heroCopyRef.current
-    const matchCardToCopy = () => {
-      setHeroCopyHeight(Math.round(heroCopy.getBoundingClientRect().height))
-    }
-
-    matchCardToCopy()
-    const observer = new ResizeObserver(matchCardToCopy)
-    observer.observe(heroCopy)
-    return () => observer.disconnect()
-  }, [activeProject])
+  const [hash, setHash] = useState(window.location.hash)
+  const [category, setCategory] = useState<Category>('All')
+  const [, slug, section] = hash.match(/^#\/projects\/([^/]+)(?:\/([^/]+))?/) ?? []
+  const landing = window.location.pathname.replace(/\/index\.html$|\/$/, '') === '/ping-pan'
+  const project = projects.find(item => item.slug === (landing && !hash ? 'ping-pan' : slug))
+  const lastHomeY = useRef<number | null>(null)
+  const fromProject = useRef(false)
 
   useEffect(() => {
-    const handleHashChange = () => {
-      const nextHash = window.location.hash
-      const previousSlug = getProjectSlug(hashRef.current)
-      const nextSlug = getProjectSlug(nextHash)
-      const isDetailNavigation = Boolean(
-        previousSlug && nextSlug && previousSlug !== nextSlug,
-      )
-
-      let direction = 1
-      if (isDetailNavigation && previousSlug && nextSlug) {
-        const previousIndex = projects.findIndex(
-          (project) => project.slug === previousSlug,
-        )
-        const followingProject = projects[(previousIndex + 1) % projects.length]
-        direction = followingProject.slug === nextSlug ? 1 : -1
-      }
-
-      setProjectNavigation({ isDetailNavigation, direction })
-      hashRef.current = nextHash
-      setHash(nextHash)
+    const old = history.scrollRestoration
+    history.scrollRestoration = 'manual'
+    const onHashChange = () => setHash(window.location.hash)
+    window.addEventListener('hashchange', onHashChange)
+    return () => {
+      history.scrollRestoration = old
+      window.removeEventListener('hashchange', onHashChange)
     }
-    window.addEventListener('hashchange', handleHashChange)
-    return () => window.removeEventListener('hashchange', handleHashChange)
   }, [])
 
-  useEffect(() => {
-    document.title = activeProject
-      ? `${activeProject.title} | keegabit`
-      : 'keegabit | playful software'
-  }, [activeProject])
-
-  useEffect(() => {
-    if (!activeProject) return
-
-    setSeenProjectSlugs((current) => {
-      if (current.includes(activeProject.slug)) return current
-
-      const next = [...current, activeProject.slug]
-      try {
-        window.localStorage.setItem(seenProjectsKey, JSON.stringify(next))
-      } catch {
-        // Browsing still works when storage is unavailable.
+  useLayoutEffect(() => {
+    document.title = project ? project.title + ' · keegabit.dev' : 'Keegan · Games and audio tools · keegabit.dev'
+    if (project) {
+      if (section && document.getElementById(section)) {
+        document.getElementById(section)?.scrollIntoView({ behavior: 'instant' })
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+        document.querySelector('h1')?.focus({ preventScroll: true })
       }
-      return next
-    })
-  }, [activeProject])
-
-  useEffect(() => {
-    if (!activeProject) return
-
-    const sectionId = hash.match(/^#\/projects\/[^/]+\/([^/]+)/)?.[1]
-    if (sectionId) {
-      requestAnimationFrame(() => {
-        document.getElementById(sectionId)?.scrollIntoView()
-      })
-      return
+    } else if (fromProject.current || hash) {
+      if (lastHomeY.current !== null && (!hash || hash === '#work')) {
+        window.scrollTo({ top: lastHomeY.current, behavior: 'instant' })
+      } else {
+        document.getElementById(hash.slice(1) || 'top')?.scrollIntoView({
+          behavior: fromProject.current ? 'instant' : 'auto',
+        })
+      }
+      lastHomeY.current = null
     }
-
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [activeProject, hash])
+    fromProject.current = Boolean(project)
+  }, [project, section, hash])
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="page-shell" id="top">
-        <header>
-          <a className="brand" href="#top" aria-label="keegabit.dev, back to top">
-            <span>K</span>
-            keegabit.dev
-          </a>
-          <nav aria-label="Primary navigation">
-            <a href="#work">Work</a>
-            <a href="#links">Links</a>
-          </nav>
-        </header>
-
-        <LayoutGroup>
-          {activeProject ? (
-            <ProjectPage
-              project={activeProject}
-              seenProjectSlugs={seenProjectSlugs}
-              isDetailNavigation={projectNavigation.isDetailNavigation}
-              navigationDirection={projectNavigation.direction}
-              onNavigationComplete={() =>
-                setProjectNavigation((current) => ({
-                  ...current,
-                  isDetailNavigation: false,
-                }))
-              }
-            />
-          ) : (
-          <main>
-          <section className="hero">
-            <motion.div
-              ref={heroCopyRef}
-              className="hero-copy"
-              initial={{ opacity: 0, y: 28 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ type: 'spring', stiffness: 130, damping: 16 }}
-            >
-              <h1>I make software with personality.</h1>
-              <p>Code, games, and fun ideas.</p>
-              <motion.a
-                className="chunky-button green-button"
-                href="#work"
-                whileHover={reduceMotion ? undefined : { y: -2 }}
-                whileTap={{ y: 4 }}
-              >
-                See my work
-              </motion.a>
-            </motion.div>
-
-            <motion.div
-              className="hero-avatar-card"
-              style={heroCopyHeight ? { height: heroCopyHeight } : undefined}
-              initial={{ opacity: 0, scale: 0.8, rotate: 4 }}
-              animate={{ opacity: 1, scale: 1, rotate: -2 }}
-              transition={{
-                delay: reduceMotion ? 0 : 0.12,
-                type: 'spring',
-                stiffness: 160,
-                damping: 14,
-              }}
-            >
-              <img
-                src="/keegabit-avatar.png"
-                alt="Keegan smiling over a pool table"
-                width="1254"
-                height="1254"
-              />
-              <span className="online-dot" aria-label="Online" />
-              <strong>Hi, I’m Keegan.</strong>
-            </motion.div>
-          </section>
-
-          <section className="work-section" id="work">
-            <Reveal className="section-heading">
-              <span className="section-badge">Portfolio</span>
-              <h2>Things I’ve made</h2>
-            </Reveal>
-
-            <div className="project-grid">
-              {homeProjects.map((project) => (
-                <Reveal key={project.slug}>
-                  <ProjectCard project={project} />
-                </Reveal>
-              ))}
-            </div>
-          </section>
-
-          <section className="links-section" id="links">
-            <Reveal>
-              <span className="section-badge">Say hello</span>
-              <h2>Find me online</h2>
-            </Reveal>
-            <div className="social-links">
-              {socialLinks.map(([label, href, color], index) => (
-                <motion.a
-                  key={label}
-                  className={`social-button ${color}-social`}
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.06 }}
-                  whileHover={reduceMotion ? undefined : { y: -2 }}
-                  whileTap={{ y: 3 }}
-                >
-                  {label}
-                  <span>↗</span>
-                </motion.a>
-              ))}
-            </div>
-          </section>
-          </main>
-          )}
-        </LayoutGroup>
-
+      <div className="sky" aria-hidden="true">
+        <i /><i /><i />
+      </div>
+      <Orbit />
+      <div className="shell" id="top" onClick={event => {
+        if (!project && (event.target as Element).closest('a[href^="#/projects/"]')) {
+          lastHomeY.current = window.scrollY
+        }
+      }}>
+        <Header />
+        {project ? <ProjectPage key={project.slug} project={project} /> :
+          <Portfolio category={category} setCategory={setCategory} />}
         <footer>
-          <span className="footer-mark">K</span>
-          <p>© {new Date().getFullYear()} Keegan</p>
+          <span>© {new Date().getFullYear()} Keegan</span>
+          <a href="#top">Back to top <Icon name="arrow" size={17} /></a>
         </footer>
       </div>
     </MotionConfig>

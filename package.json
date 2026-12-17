@@ -11,10 +11,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "mermaid": "^11.16.1",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
     "motion": "^12.43.0",
+    "ogl": "^1.0.11",
     "react": "^19.2.7",
-    "react-dom": "^19.2.7"
+    "react-dom": "^19.2.7",
+    "simple-icons": "^13.21.0"
   },
   "devDependencies": {
     "@types/node": "^24.13.2",

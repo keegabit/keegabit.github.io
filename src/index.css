@@ -1,80 +1,74 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap');
+@font-face {
+  font-family: Nunito;
+  src: url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
 
 :root {
-  --ink: #223047;
-  --muted: #65758b;
+  color-scheme: light;
   --page: #eef8ff;
-  --white: #ffffff;
+  --ink: #131315;
+  --text: #424245;
   --green: #58cc02;
   --green-dark: #46a302;
-  --blue: #1cb0f6;
-  --blue-dark: #168fc7;
-  --yellow: #ffc800;
-  --yellow-dark: #d9a900;
-  --purple: #a560e8;
-  --purple-dark: #8147bd;
-  --red: #ff4b4b;
-  --red-dark: #d93f3f;
-  --line: #d7e5ef;
-  color: var(--ink);
-  background: var(--page);
-  font-family: 'Nunito', system-ui, sans-serif;
+  --accent: #31750c;
+  --panel: #ffffffed;
+  --glass: #ffffffad;
+  --rim: #ffffffed;
+  --rule: #28282b24;
+  --shadow: 0 12px 26px -13px #243d3836, 0 2px 5px #13131512;
+  --display: Nunito, ui-rounded, system-ui, sans-serif;
+  font: 500 100%/1.55 'DM Sans', system-ui, sans-serif;
   font-synthesis: none;
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
-  color-scheme: light;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-padding-top: 80px;
-}
-
-body {
-  min-width: 320px;
-  min-height: 100vh;
-  margin: 0;
+  scroll-padding-top: 24px;
   background: var(--page);
-}
-
-a,
-button {
-  color: inherit;
-  font: inherit;
-}
-
-a {
-  text-decoration: none;
-}
-
-img {
-  display: block;
-  max-width: 100%;
-}
-
-::selection {
   color: var(--ink);
-  background: #dfffbf;
 }
 
-:focus-visible {
-  outline: 3px solid var(--blue);
-  outline-offset: 4px;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #131315;
+  --ink: #fff;
+  --text: #d9d9db;
+  --accent: #94e85b;
+  --panel: #28282bf2;
+  --glass: #4242459e;
+  --rim: #ffffff30;
+  --rule: #d9d9db38;
+  --shadow: 0 12px 32px -10px #08080860, 0 2px 8px #0002;
 }
 
-#root {
-  min-height: 100vh;
-}
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, figure { margin: 0; }
+body { min-width: 320px; }
+a, button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+a { text-decoration: none; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+img { display: block; width: 100%; }
+svg { flex: none; display: block; }
+h1, h2, h3 { font: 950 2rem/1.1 var(--display); letter-spacing: -.045em; text-wrap: balance; }
+p { color: var(--text); }
+::selection { background: #dfffbf; color: #131315; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+h1:focus { outline: none; }
+html:has(dialog[open]) { overflow: hidden; }
+#root { isolation: isolate; overflow: clip; }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+  :root { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    animation: none !important;
   }
 }

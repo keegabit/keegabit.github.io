@@ -1,645 +1,470 @@
-export type ProjectBlock =
-  | { type: 'paragraph'; text: string }
-  | { type: 'list'; items: string[] }
-  | { type: 'image'; src: string; alt: string; caption?: string }
-  | { type: 'code'; code: string; language?: string; caption?: string }
-  | { type: 'callout'; title: string; text: string }
-  | { type: 'embed'; src: string; title: string }
-  | {
-      type: 'mermaid'
-      title: string
-      ariaLabel: string
-      chart: string
-    }
+export type ProjectImage = {
+  src: string
+  alt: string
+  full?: string
+}
 
-export type ProjectSection = {
+type Section = {
   id: string
   title: string
-  blocks: ProjectBlock[]
+  text: string
+  code?: string
+  image?: ProjectImage
 }
+
+export const categories = ['All', 'Games', 'Audio', 'Tools', 'Decompilation'] as const
+export type Category = (typeof categories)[number]
 
 export type Project = {
   slug: string
   title: string
+  category: Exclude<Category, 'All'>
   label: string
   summary: string
-  card: {
-    summary: string
-    labelColor: 'green' | 'blue' | 'purple'
-    buttonColor: 'yellow' | 'blue' | 'purple'
-    badge?: string
-  }
-  visual: 'ping-pan' | 'tp-games' | 'tape-machine' | 'handwritten-outreach' | 'dum-daw'
-  externalLink?: {
-    label: string
-    href: string
-  }
-  sections: ProjectSection[]
+  intro: string
+  images: ProjectImage[]
+  video?: string
+  link?: { label: string; href: string }
+  sections: Section[]
 }
 
-export const projects: Project[] = [
+function still(name: string, alt: string): ProjectImage {
+  const path = '/projects/space-colony/' + name
+  return { src: path + '.webp', full: path + '-5k.webp', alt }
+}
+
+function shot(name: string, alt: string): ProjectImage {
+  return { src: '/projects/' + name + '.webp', alt }
+}
+
+function cartridge(name: string, alt: string): ProjectImage {
+  return { src: '/projects/hollowbrook/' + name + '.png', alt }
+}
+
+export function steamUrl(placement: 'homepage' | 'project' | 'gallery') {
+  const query = new URLSearchParams({
+    utm_source: 'keegabit.dev',
+    utm_medium: 'referral',
+    utm_campaign: 'ping_pan',
+    utm_content: placement,
+  })
+  return 'https://store.steampowered.com/app/3973980/Ping_Pan/?' + query
+}
+
+export const spaceColony: Project = {
+  slug: 'space-colony',
+  title: 'Space Colony',
+  category: 'Games',
+  label: 'Colony sim',
+  summary: 'Build a home on another planet.',
+  intro: 'From orbit, it’s a power grid and a bunch of rooms. Zoom in and there’s a woman playing piano a few feet from somebody’s bed.',
+  video: '/projects/space-colony/space-colony.mp4',
+  images: [
+    still('pad', 'A shuttle lifts off above the landing pad at night.'),
+    still('dusk', 'The lights come on across the colony at dusk.'),
+    still('arrival', 'A shuttle comes in over the desert.'),
+    still('crew', 'Three crew members cross the yard in their spacesuits.'),
+    still('ice', 'An overhead view of construction on the ice.'),
+    still('music', 'A colonist plays the piano in the sleeping quarters.'),
+    still('storm', 'A dust storm rolls in over the rocks.'),
+    still('lava', 'The base sits between two rivers of lava.'),
+    still('moon', 'A ringed planet hangs above the lunar surface.'),
+  ],
+  sections: [
+    {
+      id: 'two-scales',
+      title: 'Down at eye level',
+      text: 'I wanted to be able to lay out a whole base, then get down on the ground and walk around the place I’d just built. The solar panels you put down from above are the same ones you can see through the windows.',
+    },
+    {
+      id: 'crew',
+      title: 'The night shift',
+      text: 'My favorite detail in the video is about 48 seconds in. Take a look at what’s on the monitor next to the power readout.',
+    },
+  ],
+}
+
+export const pingPan: Project = {
+  slug: 'ping-pan',
+  title: 'Ping Pan',
+  category: 'Games',
+  label: 'Physics puzzle · Windows',
+  summary: 'Get a ping pong ball into a cup. Somehow.',
+  intro: 'You get a ball, a cup, and a few frying pans. Put a pan where you think the ball will land, hit launch, and find out how far off you were.',
+  images: [
+    shot('ping-pan/portals', 'Two launchers, a trail of pans and a pair of portals in the attic.'),
+    shot('ping-pan/backyard', 'A path of pans winds across the backyard to the slide.'),
+    shot('ping-pan/kitchen', 'The kitchen course seen from above.'),
+    shot('ping-pan/hallway', 'A tight shot past the stairs and down the hallway.'),
+    shot('ping-pan/living-room', 'A launcher on the coffee table, with a red cup across the living room.'),
+    shot('ping-pan/toys', 'A toy rocket stands in the way of the cup.'),
+    shot('ping-pan/house', 'The blue house from the street.'),
+    shot('ping-pan/bedroom', 'A launcher, a frying pan and a red cup on the sunlit bedroom floor.'),
+    shot('ping-pan/attic', 'Cardboard boxes and a portal on the attic course.'),
+  ],
+  sections: [
+    {
+      id: 'what-it-is',
+      title: 'That almost went in',
+      text: 'The best misses are the ones that clip the rim. You can see exactly what to change. Then you turn a pan a couple of degrees and the ball goes sailing over the furniture.',
+    },
+    {
+      id: 'how-it-was-made',
+      title: 'Your solution counts',
+      text: 'I made Ping Pan in Unreal Engine. There’s no prescribed route through a level. If you can make the shot with one bounce, great. If you can make it with twelve, I’d love to see the replay. There’s a level editor, too.',
+    },
+    {
+      id: 'update',
+      title: 'A whole house to play in',
+      text: 'The screenshots here are from the update I’m working on. I’ve been building courses around a house, from the boxes in the attic to the slide in the backyard. The current release is on Steam.',
+    },
+  ],
+}
+
+export const moreProjects: Project[] = [
   {
-    slug: 'ping-pan',
-    title: 'Ping Pan',
-    label: 'Game',
-    summary: 'A playful physics puzzle game built around timing, motion, and satisfying chain reactions.',
-    card: {
-      summary: 'A playful physics puzzle game.',
-      labelColor: 'green',
-      buttonColor: 'yellow',
-      badge: 'Released',
-    },
-    visual: 'ping-pan',
-    externalLink: {
-      label: 'Play on Steam',
-      href: 'https://store.steampowered.com/app/3973980/Ping_Pan/',
-    },
+    slug: 'model-cutter',
+    title: 'Model Cutter',
+    category: 'Games',
+    label: 'Three.js · Chopabit',
+    summary: 'Draw a line through a 3D model and watch the pieces fall.',
+    intro: 'The fun part was getting a swipe on a flat screen to leave a real cut through a solid object.',
+    images: [
+      shot('model-cutter/cover', 'Model Cutter artwork with a glowing cut across a low-poly model.'),
+      shot('model-cutter/level', 'The starting model before a cut.'),
+      shot('model-cutter/slice', 'A slice through the first model on mobile.'),
+    ],
     sections: [
       {
-        id: 'what-it-is',
-        title: 'What it is',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'Ping Pan is a compact physics puzzle game. Each interaction is simple to understand, but the movement of the objects creates surprising outcomes that reward timing and experimentation.',
-          },
-          {
-            type: 'image',
-            src: '/ping-pan-hero.jpg',
-            alt: 'Ping Pan gameplay artwork',
-            caption: 'The game turns a familiar tabletop setup into a physics playground.',
-          },
-        ],
+        id: 'cut',
+        title: 'Where the finger goes',
+        text: 'I project points along your swipe into the scene and check where the path enters and exits the mesh. A short swipe that stops inside the object leaves it intact. Go all the way through and the game splits it into pieces.',
       },
       {
-        id: 'why-it-exists',
-        title: 'Why I made it',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'I wanted to make a focused game where a small set of rules could create expressive, funny, and occasionally chaotic moments. The goal was immediate play rather than a long explanation.',
-          },
-        ],
-      },
-      {
-        id: 'how-it-was-made',
-        title: 'How it was made',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'The experience was shaped around a physics-first loop: read the scene, choose the moment, launch the action, and quickly try again. The visual language keeps trajectories and collisions easy to follow.',
-          },
-          {
-            type: 'list',
-            items: [
-              'Short attempts with quick resets',
-              'Readable motion and collision feedback',
-              'A compact scope built for iteration and polish',
-            ],
-          },
-        ],
+        id: 'curves',
+        title: 'Cutting corners',
+        text: 'The game grew into Chopabit. I used Three.js and Manifold compiled to WebAssembly so a curved swipe can cut along several planes. You can even draw a loop to punch out the middle.',
       },
     ],
   },
   {
-    slug: 'tp-games',
-    title: 'tp.games',
-    label: 'Platform',
-    summary: 'Instant multiplayer games that turn any shared screen and a few phones into game night.',
-    card: {
-      summary: 'Instant multiplayer games for any screen.',
-      labelColor: 'blue',
-      buttonColor: 'blue',
-    },
-    visual: 'tp-games',
-    externalLink: {
-      label: 'Play at play.tp.games',
-      href: 'https://play.tp.games/',
-    },
+    slug: 'fallout-new-mutuals',
+    title: 'Fallout: New Mutuals',
+    category: 'Games',
+    label: 'Fallout: New Vegas mod',
+    summary: 'Meet Ramon, the tiny Securitron outside the Prospector Saloon.',
+    intro: 'I put myself in Fallout: New Vegas. Then I gave the Courier a new companion named Ramon, a little Securitron with a gorilla on his screen.',
+    images: [
+      shot('fallout/goodsprings1', 'Keegan in conversation with the Courier.'),
+      shot('fallout/goodsprings0', 'Outside the Prospector Saloon in Goodsprings.'),
+      shot('fallout/ramon', 'The original gorilla portrait for Ramon’s screen.'),
+    ],
     sections: [
       {
-        id: 'what-it-is',
-        title: 'What it is',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'tp.games is a browser-based multiplayer platform. One person hosts a game on a shared screen, everyone else joins from a phone, and the group can start playing without installing anything.',
-          },
-          {
-            type: 'callout',
-            title: 'The whole flow',
-            text: 'Host → join → play. The product is designed to make that path as short and obvious as possible.',
-          },
-        ],
+        id: 'ramon',
+        title: 'A Taste of Freedom',
+        text: 'Ramon can go wherever he wants in the Mojave, but he can’t feel the sun. His companion quest starts with a terminal entry about artificial people in the Commonwealth. What happens when you bring him the news?',
       },
       {
-        id: 'why-it-exists',
-        title: 'Why I made it',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'Party games are better when the setup disappears. I wanted the screen people already have and the phones already in their hands to be everything the group needs.',
-          },
-        ],
-      },
-      {
-        id: 'how-it-was-made',
-        title: 'How it was made',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'The platform separates the shared game view from each player’s private controls. Room codes and clear device roles keep joining simple, while the web-based delivery makes each game immediately available.',
-          },
-          {
-            type: 'list',
-            items: [
-              'A shared host screen for the room',
-              'Phone-based player controls',
-              'Fast joining with no download step',
-            ],
-          },
-        ],
+        id: 'banter',
+        title: 'Two robots on the road',
+        text: 'Ramon is 58% of the size of a regular Securitron. He has his own voice, a set of companion commands, and things to say to Kody if you get the two of them together.',
       },
     ],
   },
   {
-    slug: 'tape-machine',
-    title: 'Tape Machine',
-    label: 'Audio plugin',
-    summary: 'A Windows VST3 that adds tape warmth, movement, compression, and optional digital degradation.',
-    card: {
-      summary: 'A tape-inspired VST for warm, characterful sound.',
-      labelColor: 'purple',
-      buttonColor: 'purple',
-    },
-    visual: 'tape-machine',
-    sections: [
-      {
-        id: 'what-it-is',
-        title: 'What it is',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'Tape Machine is a Windows VST3 audio effect designed for FL Studio and other compatible hosts. It adds the warmth, movement, compression, and imperfections commonly associated with analog tape recording.',
-          },
-          {
-            type: 'paragraph',
-            text: 'The main tape section provides saturation, bias coloration, tone shaping, wow, flutter, hiss, parallel mixing, and output control. A separate Degrade section adds optional digital lo-fi processing through bit-depth reduction, sample-rate reduction, nonlinear coloration, and filtering.',
-          },
-          {
-            type: 'image',
-            src: '/tape-machine-vst.png',
-            alt: 'Tape Machine plugin interface',
-            caption: 'Animated reels, analog VU meters, LED meters, metal controls, and grouped processing sections give the plugin a hardware-inspired interface.',
-          },
-          {
-            type: 'paragraph',
-            text: 'The reels follow the host transport and only rotate during playback. Every knob supports FL Studio’s native right-click automation and controller menu.',
-          },
-        ],
-      },
-      {
-        id: 'why-it-exists',
-        title: 'Why I made it',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'I wanted one hands-on effect that could make clean digital audio feel warmer and less static, then push it further into intentional lo-fi texture when a track needs more character, without forcing producers to build that sound from a long chain of separate effects.',
-          },
-        ],
-      },
-      {
-        id: 'how-it-was-made',
-        title: 'How it was made',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'Tape Machine is written in C++20 using JUCE 9 and built with CMake. It produces a 64-bit VST3 plugin and a standalone Windows application.',
-          },
-          {
-            type: 'list',
-            items: [
-              'Matched mono and stereo layouts',
-              'No MIDI input and no audio-thread memory allocation',
-              'Atomic values for metering and transport-driven interface animation',
-            ],
-          },
-        ],
-      },
-      {
-        id: 'signal-path',
-        title: 'Signal path',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'The processor moves from tape coloration into modulation, then keeps the optional degradation stage and master bypass latency-aligned.',
-          },
-          {
-            type: 'code',
-            language: 'text',
-            caption: 'Audio signal flow',
-            code: `Input
-  → Drive
-  → Biased nonlinear saturation
-  → Head-bump enhancement
-  → Tape tone filtering
-  → Hiss generation
-  → Wow/flutter delay modulation
-  → DC blocking
-  → Latency-aligned dry/wet mix
-  → Optional Degrade stage
-  → Output gain
-  → Latency-aligned master bypass`,
-          },
-          {
-            type: 'callout',
-            title: 'Host latency',
-            text: 'The transport model uses a nominal 6 ms delay and reports that latency to the host for plugin-delay compensation.',
-          },
-        ],
-      },
-      {
-        id: 'tape-processing',
-        title: 'Tape processing',
-        blocks: [
-          {
-            type: 'list',
-            items: [
-              'Drive applies up to 24 dB of gain before the nonlinear tape stage.',
-              'Saturation uses a gain-preserving hyperbolic-tangent transfer curve for gradual harmonic generation and compression.',
-              'Bias offsets the nonlinear transfer curve to introduce asymmetric, even-order harmonics.',
-              'Head bump adds a low-frequency resonance centered around approximately 92 Hz.',
-              'Tone applies a variable low-pass response ranging from roughly 2.4 kHz to 20 kHz.',
-              'Wow uses low-frequency delay modulation around 0.38 Hz, with an additional slow transport wander component.',
-              'Flutter adds faster delay modulation around 6.15 Hz.',
-              'Hiss generates filtered pseudo-random noise with an adjustable level.',
-              'Mix blends the processed and latency-aligned dry paths.',
-            ],
-          },
-        ],
-      },
-      {
-        id: 'degrade-processing',
-        title: 'Degrade processing',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'The independently bypassable Degrade stage can move from subtle digital grit to overt lo-fi processing.',
-          },
-          {
-            type: 'list',
-            items: [
-              'Adjustable clipping and quantization headroom',
-              '4–24-bit amplitude quantization',
-              'Sample-and-hold rate reduction from 1–48 kHz',
-              'Post-reduction low-pass filtering',
-              'Odd/even nonlinear harmonic shaping',
-              'Independent output compensation and DC blocking',
-              'Smoothed bypass crossfading',
-            ],
-          },
-        ],
-      },
-      {
-        id: 'plugin-integration',
-        title: 'Plugin integration',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'Parameters are managed through JUCE’s AudioProcessorValueTreeState so the plugin behaves like a native part of the host rather than an isolated effect.',
-          },
-          {
-            type: 'list',
-            items: [
-              'FL Studio automation support',
-              'Project-state and preset recall',
-              'Smoothed parameter changes',
-              'Standard VST3 automation gestures',
-              'Native FL Studio parameter context menus on right-click',
-              'Controller linking and automation-clip creation',
-            ],
-          },
-        ],
-      },
-      {
-        id: 'web-version',
-        title: 'Coming to the web',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'I am also working on a browser-supported version of Tape Machine. The goal is to make the same sound engine available beyond desktop plugin hosts without rewriting the DSP in JavaScript or creating a separate, less capable effect.',
-          },
-          {
-            type: 'image',
-            src: '/tape-machine-web-architecture.png',
-            alt: 'Architecture diagram showing the Tape Machine C++ DSP core targeting both JUCE VST3 and a WebAssembly audio worklet for compatible web DAWs',
-            caption: 'One portable C++ DSP core supports the existing JUCE VST3 build and the in-progress browser path.',
-          },
-          {
-            type: 'paragraph',
-            text: 'For the web version, the portable C++ DSP core is compiled to WebAssembly with Emscripten. The processor runs inside an AudioWorklet so real-time audio stays off the browser’s main interface thread, while an HTML, CSS, and Canvas interface provides the controls and visual feedback.',
-          },
-          {
-            type: 'paragraph',
-            text: 'A WAM 2 adapter connects those pieces and makes the effect usable inside compatible web-based DAWs. This structure lets the desktop and browser versions share the audio engine while each platform gets an interface and plugin layer built for its environment.',
-          },
-          {
-            type: 'callout',
-            title: 'Work in progress',
-            text: 'The current focus is preserving the character and behavior of the desktop plugin while making the processing reliable in a browser’s real-time audio environment.',
-          },
-        ],
-      },
-      {
-        id: 'validation',
-        title: 'Validation',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'Automated DSP regression tests protect the parts of the signal path where small changes can create audible or timing-related failures.',
-          },
-          {
-            type: 'list',
-            items: [
-              'Saturation stability and symmetry',
-              'Low-level gain behavior',
-              'Fixed-delay accuracy',
-              'Reported host-latency alignment',
-            ],
-          },
-          {
-            type: 'callout',
-            title: 'Technical definition',
-            text: 'Tape Machine is a musical tape-saturation, transport-modulation, and digital-degradation VST3, not a fully physical magnetic hysteresis simulation.',
-          },
-        ],
-      },
+    slug: 'hollowbrook',
+    title: 'Hollowbrook',
+    category: 'Games',
+    label: 'ModRetro Chromatic',
+    summary: 'A tiny farming RPG I made with Claude for the ModRetro Chromatic.',
+    intro: 'You inherit the farm on the hill above Hollowbrook. There are weeds in the field and 28 days of spring to do something about it.',
+    images: [
+      cartridge('final_title', 'The Hollowbrook title screen at sunrise.'),
+      cartridge('final_farm', 'The first morning on the farm.'),
+      cartridge('35_harvest', 'Harvesting the first row of crops.'),
+      cartridge('72_wren', 'Meeting Wren in the town square.'),
+      cartridge('62_winter', 'Snow falling outside the farmhouse.'),
     ],
-  },
-  {
-    slug: 'handwritten-outreach',
-    title: 'The AI Robot That Writes Sales Letters',
-    label: 'Sales automation',
-    summary: 'An AI-powered letter-writing robot that turns CRM moments into timely, personal client outreach.',
-    card: {
-      summary: 'A robot that turns CRM moments into handwritten sales follow-ups.',
-      labelColor: 'blue',
-      buttonColor: 'blue',
-      badge: 'Built for sales',
-    },
-    visual: 'handwritten-outreach',
     sections: [
       {
-        id: 'what-it-is',
-        title: 'What it is',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'This AI-powered sales automation system creates and physically writes personalized letters for clients. It uses meaningful details already stored in a CRM, including a birthday, a home purchase date, or another relationship milestone, to make each note relevant to the person receiving it.',
-          },
-          {
-            type: 'image',
-            src: '/handwritten-outreach.jpg',
-            alt: 'A personalized handwritten letter produced by the letter-writing robot',
-            caption: 'The finished output is a real ink-on-paper letter, created from CRM context and written by the machine.',
-          },
-          {
-            type: 'paragraph',
-            text: 'A custom AI model creates the handwriting, and the robot turns that output into a physical note. The result combines software-driven scale with a medium that still feels personal, intentional, and memorable.',
-          },
-        ],
+        id: 'cartridge',
+        title: '128 KB on a cartridge',
+        text: 'I made Hollowbrook with Claude as a Game Boy Color game for the ModRetro Chromatic. The entire ROM fits in 128 KB, including the town, nine crops, four seasons, and the neighbors’ daily routines.',
       },
       {
-        id: 'why-it-exists',
-        title: 'Why I made it',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'Relationship-based sales depends on thoughtful follow-up, but the moments that make outreach meaningful are easy to miss. Writing every note by hand also creates a choice between maintaining relationships and spending time on the next sale. I built this system to remove that tradeoff.',
-          },
-          {
-            type: 'callout',
-            title: 'The business value',
-            text: 'It turns passive CRM data into a repeatable client-retention and referral touchpoint. Salespeople can stay present for birthdays, home anniversaries, and other important moments without adding hours of repetitive administrative work.',
-          },
-          {
-            type: 'paragraph',
-            text: 'A physical letter can stand out where another automated email disappears. The system was designed to help sales teams remain memorable, strengthen long-term client relationships, and create natural reasons to reconnect after a transaction is complete.',
-          },
-        ],
-      },
-      {
-        id: 'automation-architecture',
-        title: 'Automation architecture',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'At its simplest, a scheduled workflow checks the CRM for a reason to send a letter, creates the personalized note, and places it in a queue. A separate worker handles the physical robot whenever the machine is ready.',
-          },
-          {
-            type: 'mermaid',
-            title: 'A simplified letter workflow',
-            ariaLabel: 'Simplified workflow showing a scheduled CRM check, letter creation, a queue, a robot worker, writing, retrying, and updating the CRM',
-            chart: `flowchart TD
-    S["Scheduled workflow"] --> CRM["Check CRM for birthdays and milestones"]
-    CRM --> AI["Create personalized letter"]
-    AI --> Q[("Letter queue")]
-    Q --> W["Robot worker picks up the letter"]
-    W --> READY{"Can the robot write it?"}
-    READY -->|"Yes"| WRITE["Robot writes the letter"]
-    WRITE --> DONE["Mark complete in CRM"]
-    READY -->|"No"| RETRY["Wait and try again"]
-    RETRY --> Q`,
-          },
-          {
-            type: 'callout',
-            title: 'Intentionally simplified',
-            text: 'This is an extreme oversimplification of how the system is actually intended to be implemented. A production version would also need privacy controls, duplicate protection, content review, job state, retries, device telemetry, operator alerts, fulfillment, and audit logging.',
-          },
-        ],
-      },
-      {
-        id: 'how-it-was-made',
-        title: 'How it was made',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'The project connects three distinct parts: CRM context, a custom handwriting model, and a physical writing robot. Client and milestone data determine when a letter is useful and what it should acknowledge; the model turns the message into handwriting; and the machine reproduces it with real ink on paper.',
-          },
-          {
-            type: 'list',
-            items: [
-              'CRM-driven triggers for relevant client milestones',
-              'A custom AI model trained to generate handwriting',
-              'Machine-ready output for a physical letter-writing robot',
-              'A repeatable workflow designed for sales teams',
-            ],
-          },
-        ],
+        id: 'rain',
+        title: 'Rain means a day off',
+        text: 'Plants grow on the days they get water. When it rains you can leave the watering can at home and spend the day in town. Trouble is, a few of the people you might want to talk to stay home when it rains, too.',
       },
     ],
   },
   {
     slug: 'dum-daw',
     title: 'Siren',
+    category: 'Audio',
     label: 'Web DAW',
-    summary: 'A full digital audio workstation that brings serious music production to the browser.',
-    card: {
-      summary: 'A finished web DAW for making complete tracks, live at dumbflstudio.com.',
-      labelColor: 'purple',
-      buttonColor: 'purple',
-      badge: 'Live',
-    },
-    visual: 'dum-daw',
-    externalLink: {
-      label: 'Open dumbflstudio.com',
-      href: 'https://dumbflstudio.com',
-    },
+    summary: 'A whole music studio in a browser tab.',
+    intro: 'Pick a kick drum, draw in a bass line, then arrange and mix the whole track. I built a DAW that runs in a browser.',
+    images: [{ src: '/dum-daw.png', alt: 'Siren’s channel rack, sequencer and playlist.' }],
+    link: { label: 'Open Siren', href: 'https://dumbflstudio.com/' },
     sections: [
       {
         id: 'what-it-is',
-        title: 'What it is',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'Siren is a full digital audio workstation that runs in the browser. It is not a mockup or a prototype. You can open it at dumbflstudio.com and use the same core tools you expect from a desktop DAW: a sound library, channel rack, piano roll, playlist, instruments, effects, and a mixer.',
-          },
-          {
-            type: 'image',
-            src: '/dum-daw.png',
-            alt: 'Siren browser-based digital audio workstation interface',
-            caption: 'A complete browser workspace for arranging patterns, shaping instruments, and mixing tracks.',
-          },
-        ],
+        title: 'From a loop to a track',
+        text: 'The channel rack is where I start a beat. Open a pattern in the piano roll to edit the notes, lay copies out in the playlist, then send each instrument to a mixer channel for effects, sends, and sidechaining.',
       },
       {
         id: 'why-it-exists',
-        title: 'Why I made it',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'I wanted to see how far the browser could go when I treated it like a real audio platform instead of a place to fake a DAW interface. The result is a music production environment that opens instantly, keeps the familiar desktop workflow, and does not ask you to install a traditional desktop application.',
-          },
-        ],
+        title: 'Why a browser?',
+        text: 'I wanted to see how far I could get with the audio tools already on somebody’s computer. You can open the same link on a different machine and start making music without installing a host.',
       },
       {
         id: 'how-it-was-made',
-        title: 'How it was made',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'The React interface is the control plane. It shows the project and captures what the musician wants to do, while the audio engine handles the actual sound separately. That separation is what lets the interface rerender without interrupting the music.',
-          },
-          {
-            type: 'list',
-            items: [
-              'A browser-based sound library and sample workflow',
-              'Pattern sequencing, playlist arrangement, and piano-roll editing',
-              'A modular mixer with inserts, sends, sidechains, and a master bus',
-              'Instruments and effects that can run as JavaScript, WebAssembly, or WAM2 plugins',
-            ],
-          },
-        ],
+        title: 'Two clocks',
+        text: 'The interface only needs to draw a few dozen times a second. An audio buffer has a much tighter deadline. React handles the editors and hands changes to a scheduler, which looks half a second ahead.',
       },
       {
         id: 'audio-engine',
         title: 'The audio engine',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'The important work happens inside Web Audio and AudioWorklets. React handles clicks, layout, and editing, but it never tries to generate audio. Each instrument or effect gets its own audio node and processor, so the real-time work stays on the browser audio thread instead of competing with the interface.',
-          },
-          {
-            type: 'code',
-            language: 'text',
-            caption: 'The high-level signal path',
-            code: `React editors and transport
-          ↓
-Project model and scheduler
-          ↓ timestamped MIDI and automation
-Web Audio mixer graph
-          ↓ sends, sidechains, and inserts
-WAM2 AudioWorklets → master bus → speakers`,
-          },
-          {
-            type: 'paragraph',
-            text: 'Inside a worklet, processors handle oscillators, envelopes, filters, delay lines, compression, distortion, reverb, MIDI events, and parameter changes. Events are timestamped and placed at the right sample offset inside the current audio block. Queues and buffers are bounded and preallocated, and a failing processor is silenced rather than allowed to produce broken audio.',
-          },
-        ],
+        text: 'Each instrument and effect runs in its own AudioWorklet. A note can land partway through a buffer, so the processor places it at the right sample offset. Work queues and buffers have fixed limits.',
+        code: 'Playlist → scheduler → timed MIDI and automation\nInstruments → mixer inserts → sends → master → speakers',
       },
       {
         id: 'wasm-and-plugins',
-        title: 'Portable DSP and plugins',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'One of the parts I am most excited about is sharing DSP between native and browser builds. Webler, for example, uses a C++ synth core compiled to WebAssembly. The same engine can power a native plugin and a browser instrument, while the worklet takes care of feeding it events and copying the stereo output back into the graph.',
-          },
-          {
-            type: 'paragraph',
-            text: 'Gridline also supports WAM2, the browser-native plugin format. A hosted effect is created once, registered with the AudioContext, placed into an insert chain, and kept alive even when its editor window is closed. Opening a plugin window only attaches a GUI. It does not create a second audio instance.',
-          },
-          {
-            type: 'list',
-            items: [
-              'Plugin descriptors, parameters, MIDI, automation, and state all have a shared contract',
-              'WAM2 nodes can live in inserts, sends, sidechains, and the master bus',
-              'Native VST3 and browser WAM builds can share the same portable DSP core',
-            ],
-          },
-        ],
+        title: 'Sharing a synth between hosts',
+        text: 'Webler uses the same C++ synth engine in its native plugin and its WebAssembly build. The browser host speaks WAM 2. Closing a plugin’s editor leaves its audio instance running, with all its settings intact.',
       },
       {
         id: 'mixer-and-scheduling',
-        title: 'Mixer and scheduling',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'The mixer keeps structural changes separate from everyday control changes. Moving a fader or turning a knob updates the existing graph. Changing the routing, insert order, or sidechain topology triggers an intentional rebuild. That means normal performance work stays cheap and the app does not disconnect and recreate every plugin just because a parameter changed.',
-          },
-          {
-            type: 'paragraph',
-            text: 'Playback looks ahead by half a second and schedules events against the AudioContext clock, not the UI clock. MIDI notes and automation are sent with timestamps, so they land consistently even when the main thread is busy for a moment. Automation targets a stable plugin instance and parameter ID, which keeps saved values separate from values being played back by a clip.',
-          },
-          {
-            type: 'callout',
-            title: 'The honest tradeoff',
-            text: 'The current scheduler handles measured interface stalls well, but an extremely long main-thread stall could still outrun the lookahead window. Moving more sequencing into a worklet is one of the next improvements I want to make.',
-          },
-        ],
+        title: 'Moving a fader',
+        text: 'Dragging a fader just updates a parameter. Rewiring a send rebuilds part of the mixer graph. Keeping those paths separate means I can ride a fader without interrupting the track.',
       },
       {
         id: 'scale-and-state',
-        title: 'Built for real sessions',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'A DAW has to stay useful once a project gets big. The playlist and piano roll use canvas rendering and viewport indexes instead of mounting a DOM element for every note and clip. The scheduler compiles arrangement events into compact typed arrays, so it can jump straight to the events it needs instead of scanning the entire song every step.',
-          },
-          {
-            type: 'paragraph',
-            text: 'Projects are versioned and can embed binary assets with byte lengths and SHA-256 checksums. The app also exposes project-level commands for inspecting and editing tracks, notes, patterns, mixer channels, plugins, routing, and transport. That gives AI tools a clean way to work with a song without pretending to be a person clicking around the UI.',
-          },
-        ],
+        title: 'Long sessions',
+        text: 'The piano roll and playlist use a canvas and only draw what’s in view. The scheduler indexes the arrangement so jumping to the end of a song doesn’t mean reading every event from the beginning.',
       },
       {
         id: 'what-is-next',
-        title: 'Where it is going',
-        blocks: [
-          {
-            type: 'paragraph',
-            text: 'There are still clear boundaries. The browser cannot load an arbitrary native VST3 file, so a marketplace plugin needs to ship a WAM2 build as well. Some native and web parity work is still in progress, and offline rendering does not yet cover every sample-backed or hosted-WAM project.',
-          },
-          {
-            type: 'paragraph',
-            text: 'Even with those limits, Siren is already much more than a browser music toy. The interesting part is the collection of systems working together: real-time worklet DSP, persistent plugin instances, a host-owned mixer, sample-accurate automation, portable project state, scalable editors, and a credible path between native and browser audio.',
-          },
-        ],
+        title: 'What still gets tricky',
+        text: 'A long enough stall can outrun the scheduler. I’m also working on offline rendering for projects with samples and hosted plugins. A native VST3 still needs a web build to run here.',
+      },
+    ],
+  },
+  {
+    slug: 'silt',
+    title: 'SILT',
+    category: 'Games',
+    label: 'PS2-style survival RPG',
+    summary: 'The river’s rising. You have enough power for one set of pumps.',
+    intro: 'You’re on shift at Flood Control Station 03. Lowbank needs drinking water. The crew needs to drain the station. Which pumps get the power?',
+    images: ['forebay', 'estuary', 'lantern-hill', 'picturehouse'].map((name, i) =>
+      shot('silt/' + name, ['Inside Flood Control Station 03.', 'The estuary from the dock.', 'The walk up Lantern Hill.', 'A screening at the Water Street picture house.'][i]),
+    ),
+    sections: [
+      {
+        id: 'lowbank',
+        title: 'Across the river',
+        text: 'I built this PS2-style RPG for the browser. You can catch the ferry and visit the people who depend on those pumps. You’ll know how your shift went when you try the taps in town.',
+      },
+      {
+        id: 'darkroom',
+        title: 'Down Rope Lane',
+        text: 'There’s a darkroom with a set of flood negatives. Make a print, take it to the local picture house, and you can put on a screening for the people in the photographs.',
+      },
+    ],
+  },
+  {
+    slug: 'vst-test-bench',
+    title: 'VST Test Bench',
+    category: 'Audio',
+    label: 'Plugin development',
+    summary: 'A keyboard and a place to try a synth while I’m building it.',
+    intro: 'Sometimes I just want to change a filter, play a chord, and hear what broke.',
+    images: [
+      shot('audio/bench', 'The Siren wavetable instrument in my WAM 2 test bench.'),
+      shot('audio/webler', 'Webler, a synth with a shared C++ audio engine.'),
+    ],
+    sections: [
+      {
+        id: 'bench',
+        title: 'One instrument at a time',
+        text: 'The bench hosts the web builds of my plugins in isolation. Start the audio and the row of keys from A to L becomes a piano. The black keys are on the row above.',
+      },
+      {
+        id: 'webler',
+        title: 'Webler',
+        text: 'Webler is a polyphonic subtractive synth I built in C++. The same engine runs in a Windows VST3 and in a browser AudioWorklet. That gives me a small place to check presets and controls before I load the plugin in a full session.',
+      },
+    ],
+  },
+  {
+    slug: 'herdy-gerdy',
+    title: 'Herdy Gerdy',
+    category: 'Decompilation',
+    label: 'PlayStation 2',
+    summary: 'Working backward from a PS2 game to readable source code.',
+    intro: 'I’m working on decompiling Herdy Gerdy for the PlayStation 2, one function at a time.',
+    images: [],
+    sections: [
+      {
+        id: 'ps2',
+        title: 'What counts as a match?',
+        text: 'A decompiler gives me a first pass at what a function might have looked like. I can rewrite that in C++, compile it, then compare the instructions against the original. Even a small difference can point to a type I got wrong.',
+      },
+      {
+        id: 'tools',
+        title: 'The workbench',
+        text: 'I set up a Linux environment with Ghidra and a processor module for the PS2’s Emotion Engine. Keeping the tools in a container lets me repeat the same comparisons as I go.',
+      },
+    ],
+  },
+  {
+    slug: 'infamous',
+    title: 'inFAMOUS',
+    category: 'Decompilation',
+    label: 'PlayStation 3',
+    summary: 'An early look inside the original PS3 game.',
+    intro: 'I’m exploring what it would take to reconstruct the original inFAMOUS on modern hardware.',
+    images: [],
+    sections: [
+      {
+        id: 'ps3',
+        title: 'Starting small',
+        text: 'My first target is a single function that behaves the same way on the PS3, a desktop, and in a browser. The PS3 stores bytes in a different order than a typical PC. Even loading a number from memory needs some care.',
+      },
+      {
+        id: 'tools',
+        title: 'Native and web',
+        text: 'I’ve set up a separate workbench for the PS3 project. The plan is to keep the reconstructed code in C++ and use Emscripten to test a WebAssembly build alongside the native one. It’s early days.',
+      },
+    ],
+  },
+  {
+    slug: 'still-here',
+    title: 'Still Here',
+    category: 'Games',
+    label: 'PS2-style apartment sim',
+    summary: 'An apartment full of things you can pick up. Including the cat.',
+    intro: 'I built a little apartment and kept finding new things to simulate. Even the cat’s food bowl knows how hot it is.',
+    images: [
+      shot('still-here/apartment', 'At the desk in Apartment 04.'),
+      shot('still-here/floorplan', 'The whole apartment viewed from above.'),
+    ],
+    sections: [
+      {
+        id: 'apartment',
+        title: 'Apartment 04',
+        text: 'It’s a PS2-inspired game with a cast of neighbors and a cat called Miso. Objects keep track of their temperature, moisture, and damage. You can fold a piece of cloth or try fitting it in a drawer.',
+      },
+      {
+        id: 'lighting',
+        title: 'Keeping the lights on',
+        text: 'Underneath the apartment is a Three.js renderer I built with WebGPU and a WebGL 2 fallback. It updates reflections a little at a time so the whole room doesn’t have to be rendered again on every frame.',
+      },
+    ],
+  },
+  {
+    slug: 'tape-machine',
+    title: 'Tape Machine',
+    category: 'Audio',
+    label: 'VST3 · Windows',
+    summary: 'Tape saturation, a little pitch wobble, and as much hiss as you like.',
+    intro: 'I wanted one knob for a little tape warmth and a few more for when I want to ruin a perfectly good recording.',
+    images: [{ src: '/tape-machine-vst.png', alt: 'The reels, meters and controls in Tape Machine.' }],
+    sections: [
+      {
+        id: 'what-it-is',
+        title: 'The tape deck',
+        text: 'Tape Machine is a Windows VST3 and standalone effect built with JUCE and C++20. The reels follow the host transport. Stop the song and the tape stops too.',
+      },
+      {
+        id: 'signal-path',
+        title: 'Signal path',
+        text: 'The transport adds 6 ms of delay. I report it to the host and line up the dry signal, so turning the mix knob doesn’t shift the timing.',
+        code: 'Drive → saturation → head bump → tone → hiss\nWow / flutter → DC filter → dry / wet mix → Degrade → output',
+      },
+      {
+        id: 'tape-processing',
+        title: 'A little pitch drift',
+        text: 'Drive adds up to 24 dB before saturation. Bias changes the symmetry of the curve. The head bump sits around 92 Hz. Wow introduces a slow pitch change around 0.38 Hz, while flutter moves much faster at about 6.15 Hz.',
+      },
+      {
+        id: 'degrade-processing',
+        title: 'Degrade',
+        text: 'This section gets its own bypass. You can clip the signal, take the resolution down to four bits, drop the sample rate as low as 1 kHz, and filter the result.',
+      },
+      {
+        id: 'plugin-integration',
+        title: 'Inside FL Studio',
+        text: 'Right-click a knob to link it to a controller or create an automation clip. JUCE handles parameter state and preset recall. The processor smooths the changes and avoids allocating memory on the audio thread.',
+      },
+      {
+        id: 'web-version',
+        title: 'On the web',
+        text: 'I’m using Emscripten to compile the same DSP core to WebAssembly. A WAM 2 adapter connects the interface to an AudioWorklet.',
+        image: { src: '/tape-machine-web-architecture.png', alt: 'How the C++ engine connects to the desktop and browser plugins.' },
+      },
+      {
+        id: 'validation',
+        title: 'Checking the output',
+        text: 'My tests cover saturation symmetry, low-level gain, fixed delay, and whether the plugin’s reported latency matches the sound that actually comes out.',
+      },
+    ],
+  },
+  {
+    slug: 'tp-games',
+    title: 'tp.games',
+    category: 'Games',
+    label: 'Multiplayer · Web',
+    summary: 'Party games where everyone already has a controller.',
+    intro: 'Put the game on the biggest screen in the room. Everyone else can join from their phone.',
+    images: [shot('tp-games', 'tp.games logo')],
+    link: { label: 'Play tp.games', href: 'https://play.tp.games/' },
+    sections: [
+      {
+        id: 'what-it-is',
+        title: 'Pass the room code',
+        text: 'One person opens a room and shares the code. Friends join in a browser, so nobody needs to install an app before the first round.',
+      },
+      {
+        id: 'how-it-was-made',
+        title: 'Two views of the same game',
+        text: 'The host shows the action everyone can see. The phones have a separate view for controls and anything you want to keep secret from the person sitting next to you.',
+      },
+    ],
+  },
+  {
+    slug: 'handwritten-outreach',
+    title: 'Handwriting Robot',
+    category: 'Tools',
+    label: 'Robotics',
+    summary: 'A pen plotter that writes real letters in ink.',
+    intro: 'I hooked a handwriting model up to a robot that holds a pen. Now it can write someone a letter, right down to the little variations between two lowercase e’s.',
+    images: [
+      shot('robot', 'The plotter moving a pen across the page.'),
+      { src: '/handwritten-outreach.jpg', alt: 'A finished letter written by the plotter.' },
+    ],
+    sections: [
+      {
+        id: 'what-it-is',
+        title: 'An anniversary in the calendar',
+        text: 'Say it’s been a year since a client bought a house. The system finds that date in the CRM, drafts a note about the occasion, and turns the words into strokes the pen can follow.',
+      },
+      {
+        id: 'automation-architecture',
+        title: 'One pen at a time',
+        text: 'The computer can prepare a stack of letters in the time it takes the robot to write one. A queue keeps the two jobs separate. The worker waits until the machine is free, writes the next letter, then marks it complete.',
+        code: 'Calendar check → draft → handwriting model → queue\nRobot ready? → write in ink → update the CRM',
       },
     ],
   },
 ]
 
-export const projectsBySlug = Object.fromEntries(
-  projects.map((project) => [project.slug, project]),
-) as Record<string, Project>
+export const featuredProjects = [pingPan, spaceColony]
+export const projects = [...featuredProjects, ...moreProjects]
+
+export function projectUrl(project: Project) {
+  return project === pingPan ? '/ping-pan/' : '#/projects/' + project.slug
+}

@@ -1,7 +1,13 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // A workspace-local pnpm store can contain symlinks back to the project.
+  server: { watch: { ignored: ['**/.pnpm-store/**'] } },
+  build: {
+    rolldownOptions: {
+      input: ['index.html', 'ping-pan/index.html'],
+    },
+  },
 })
