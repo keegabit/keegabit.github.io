@@ -512,8 +512,7 @@ header .socials::before {
 .art-tp-games img { object-fit: contain; width: 79%; }
 .art-silt img { filter: brightness(1.35); }
 .art-vst-test-bench img { object-position: center 77%; }
-.art-herdy-gerdy { background: radial-gradient(at 15% 0, #e0fcad, #76c995 69%, #40aab3); }
-.art-infamous { background: radial-gradient(at 80% -5%, #9ad0ff, #395978 58%, #131315); }
+.art-infamous img { width: 108%; object-position: center 88%; }
 .disc {
   width: 63%;
   aspect-ratio: 1;
@@ -530,7 +529,6 @@ header .socials::before {
 }
 .disc span, .disc small { position: absolute; left: 0; right: 0; font: 1000 12cqw/1 var(--display); letter-spacing: -.055em; top: 21%; }
 .disc small { top: 71%; font: 800 4.5cqw 'DM Sans', sans-serif; text-transform: uppercase; letter-spacing: .06em; }
-.art-infamous .disc { rotate: 14deg; filter: saturate(.65); }
 .project-card:hover .disc { rotate: 0deg; }
 .about { display: flex; justify-content: center; align-items: center; gap: 65px; margin: 125px auto; max-width: 835px; }
 .photo { flex: none; width: 29%; padding: 8px; border-radius: 30px; rotate: -5deg; background: var(--panel); box-shadow: var(--shadow); }
