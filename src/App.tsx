@@ -23,7 +23,8 @@ function ThemeSwitch() {
   return (
     <button className="theme circle" onClick={() => setDark(!dark)}
       aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
-      <Icon name={dark ? 'sun' : 'moon'} size={19} />
+      <Icon name="moon" size={19} />
+      <Icon name="sun" size={19} />
     </button>
   )
 }
@@ -144,6 +145,7 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="sky" aria-hidden="true">
+        <div className="night-sky" />
         <i /><i /><i />
       </div>
       <Orbit />

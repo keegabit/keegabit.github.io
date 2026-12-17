@@ -6,6 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="I work at OpenAI and make games and audio tools. Play Ping Pan, watch Space Colony, or have a look at my other projects." />
     <meta name="theme-color" content="#eef8ff" />
+    <script>
+      try {
+        if (localStorage.getItem('keegabit-theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+      } catch {}
+    </script>
     <link rel="canonical" href="https://keegabit.dev/" />
     <meta property="og:title" content="Keegan · Games and audio tools · keegabit.dev" />
     <meta property="og:description" content="I work at OpenAI and make games and audio tools. Play Ping Pan, watch Space Colony, or have a look at my other projects." />

@@ -31,7 +31,7 @@ const fragment = `
     lit += vec3(.15, .14, .10) * pow(max(key, 0.), 8.);
     lit += vec3(.06, .10, .13) * edge;
     vec3 rim = vec3(.23,.56,.79) * max(-n.x,0.) + vec3(.89,.48,.13) * max(n.x,0.);
-    lit = lit * (1. - .19 * night) + rim * (.15 + .49 * night) * edge;
+    lit = lit * (1. - .14 * night) + rim * (.15 + .09 * night) * edge;
     // A little channel separation in the glass, confined to the TV screen.
     if (texel.x >= .25 && texel.x < .33333 && texel.y >= .15625 && texel.y < .28125) {
       vec2 shift = (texel - vec2(.29167, .21875)) * .028;
@@ -49,13 +49,16 @@ export async function loadProps(gl: OGLRenderingContext, file: string) {
   const atlas = model.images[0] as HTMLImageElement
   try { await atlas.decode() }
   finally { URL.revokeObjectURL(atlas.src) }
-  const night = { value: 0 }
+  const theme = () => document.documentElement.dataset.theme === 'dark' ? 1 : 0
+  const night = { value: theme() }
+  let last = 0
   const time = { value: 0 }
   const highlight = { value: 0 }
   const program = new Program(gl, { vertex, fragment, cullFace: null, uniforms: { paint: { value: model.textures[0] }, night, time, highlight } })
   const updateLight = (seconds: number) => {
     time.value = seconds
-    night.value = document.documentElement.dataset.theme === 'dark' ? 1 : 0
+    night.value += (theme() - night.value) * (1 - Math.exp(-8 * (seconds - last)))
+    last = seconds
   }
   return { meshes: model.meshes, updateLight, program, highlight }
 }

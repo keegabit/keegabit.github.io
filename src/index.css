@@ -24,6 +24,8 @@
   --glass: #ffffffad;
   --rim: #ffffffed;
   --rule: #28282b24;
+  --fade: .55s cubic-bezier(.4, 0, .2, 1);
+  transition: color var(--fade), background-color var(--fade);
   --shadow: 0 12px 26px -13px #243d3836, 0 2px 5px #13131512;
   --display: Nunito, ui-rounded, system-ui, sans-serif;
   font: 500 100%/1.55 'DM Sans', system-ui, sans-serif;
@@ -44,7 +46,7 @@
   --accent: #94e85b;
   --panel: #28282bf2;
   --glass: #4242459e;
-  --rim: #ffffff30;
+  --rim: #ffffff1c;
   --rule: #d9d9db38;
   --shadow: 0 12px 32px -10px #08080860, 0 2px 8px #0002;
 }
@@ -58,7 +60,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 img { display: block; width: 100%; }
 svg { flex: none; display: block; }
 h1, h2, h3 { font: 950 2rem/1.1 var(--display); letter-spacing: -.045em; text-wrap: balance; }
-p { color: var(--text); }
+p { color: var(--text); transition: color var(--fade); }
 ::selection { background: #dfffbf; color: #131315; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 h1:focus { outline: none; }
