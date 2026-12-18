@@ -33,4 +33,6 @@ The controller was modeled using [Evan-Amos’s public-domain DualShock 2 photog
 
 Share [keegabit.dev/ping-pan/](https://keegabit.dev/ping-pan/). Its social preview and fallback Steam link are in `ping-pan/index.html`. The homepage has its own social preview in `index.html`.
 
-The Steam links use the campaign `ping_pan` and source `keegabit.dev`. In [Steamworks UTM Analytics](https://partner.steamgames.com/doc/marketing/utm_analytics), compare `utm_content` values `homepage`, `project`, `gallery`, and `noscript` to see which placements visitors used.
+The portfolio Steam links use the campaign `ping_pan` and source `keegabit.dev`. In [Steamworks UTM Analytics](https://partner.steamgames.com/doc/marketing/utm_analytics), compare `utm_content` values `homepage`, `project`, `gallery`, and `noscript` to see which placements visitors used.
+
+Use [keegabit.dev/play/?utm_source=instagram](https://keegabit.dev/play/?utm_source=instagram) in the Instagram bio. Swap instagram for another channel (for example, tiktok). The old /ig/ URL redirects here. The two links live in play/index.html. Steam receives utm_source directly with utm_medium=social, utm_campaign=ping_pan and utm_content=social_bio. You can override medium, campaign and content or supply utm_term. Use short alphanumeric tags with underscores or hyphens. Without a valid source or JavaScript, the default is keegabit.dev / referral. Discord uses one shared invite and does not report channel attribution here.

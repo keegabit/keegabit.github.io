@@ -7,7 +7,7 @@ export default defineConfig({
   server: { watch: { ignored: ['**/.pnpm-store/**'] } },
   build: {
     rolldownOptions: {
-      input: ['index.html', 'ping-pan/index.html'],
+      input: ['index.html', 'ping-pan/index.html', 'ig/index.html', 'play/index.html'],
     },
   },
 })

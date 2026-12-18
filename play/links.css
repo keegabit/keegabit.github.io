@@ -1,0 +1,148 @@
+@import '../src/index.css';
+@import '../src/sky.css';
+
+body {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: 24px 18px;
+  isolation: isolate;
+}
+
+main {
+  width: min(100%, 28rem);
+  text-align: center;
+}
+
+.shot {
+  position: relative;
+  margin: auto;
+  width: min(100%, 27rem, 60svh);
+  aspect-ratio: 2.25;
+}
+
+.shot img {
+  position: absolute;
+  filter: drop-shadow(0 12px 9px #18395f30);
+  animation: bob 3s ease-in-out infinite alternate;
+}
+
+img.pan {
+  width: 51%;
+  left: 0;
+  top: 6%;
+  transform: scaleX(-1) rotate(-12deg);
+}
+
+.shot img.cup {
+  width: 40%;
+  right: 2%;
+  bottom: 1%;
+  transform: rotate(10deg);
+  animation-delay: -2s;
+}
+
+@keyframes bob {
+  to { translate: 0 -8px; }
+}
+
+h1 {
+  font-size: clamp(3rem, 16vw, 4.6rem);
+  font-weight: 1000;
+  letter-spacing: -.075em;
+  transform: rotate(-4deg);
+  paint-order: stroke fill;
+  -webkit-text-stroke: .105em white;
+  filter: drop-shadow(0 5px 0 #24456722);
+}
+
+h1 span { color: #52bd04; }
+p { margin: 12px auto 30px; text-wrap: balance; }
+em { font-weight: 750; }
+
+main > a:not(.author) {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2.5vw, 12px);
+  padding: 10px 16px;
+  min-height: 80px;
+  margin-top: 16px;
+  border-radius: 22px;
+  font: 900 clamp(1rem, 4.3vw, 1.16rem)/1.2 var(--display);
+  letter-spacing: -.025em;
+  text-align: left;
+  background: var(--surface);
+  box-shadow: 0 5px var(--edge), 0 14px 24px -10px #203b6738;
+  transition: translate .18s, box-shadow .18s;
+}
+
+.discord { --surface: #5865f2; --edge: #404bc3; color: white; }
+.steam { --surface: white; --edge: #d1dfe8; color: #172b42; }
+.logo { width: 32px; fill: currentColor; }
+a svg:last-child {
+  margin-left: auto;
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.author {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: clamp(22px, 3svh, 32px);
+  font: 850 .95rem var(--display);
+  color: var(--text);
+}
+
+.author img { width: 34px; border: 2px solid white; border-radius: 50%; box-shadow: var(--shadow); }
+.author:hover { text-decoration: underline; }
+@media (hover: hover) {
+  main > a:not(.author):hover { translate: 0 -3px; }
+}
+main > a:not(.author):active { translate: 0 4px; box-shadow: 0 1px var(--edge); }
+
+.gameplay {
+  width: clamp(60px, 20vw, 88px);
+  aspect-ratio: 1.55;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-left: auto;
+}
+
+.steam .gameplay + svg { margin-left: 0; }
+
+.shot canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 7px 5px #18395f30);
+}
+
+.shot.ready > svg, .shot.ready img { display: none; }
+.shot button {
+  position: absolute;
+  inset: 43% auto 3% 24%;
+  width: 19%;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 40%;
+}
+.shot button.middle { left: 43%; top: 24%; bottom: 22%; }
+.shot button.last { left: 62%; }
+.shot button.cup { left: 81%; top: 31%; bottom: 12%; }
+.shot button.launcher { left: 0; top: 18%; width: 24%; bottom: 12%; cursor: pointer; touch-action: manipulation; }
+.shot button:active { cursor: grabbing; }
+
+.shot > svg { width: 100%; }
+
+@media (max-width: 425px) {
+  .steam .gameplay + svg { display: none; }
+  main > a:not(.author) { padding-inline: 12px; min-height: 72px; }
+  .logo { width: 28px; }
+}
